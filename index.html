@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Casa em Ordem</title>
+  <style>
+    :root { --ink:#3f3b52; --cream:#fff8ed; --paper:#fffdf8; --yellow:#ffd56a; --coral:#f39a82; --green:#71bba6; --blue:#82b6df; --purple:#a79bd5; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; font-family:"Trebuchet MS", system-ui, sans-serif; color:var(--ink); background:#b8dfd1; overflow-x:hidden; }
+    body:before { content:""; position:fixed; inset:0; pointer-events:none; opacity:.22; background-image:radial-gradient(#fff 1.2px, transparent 1.2px); background-size:18px 18px; }
+    .app { min-height:100vh; display:flex; flex-direction:column; }
+    header { height:86px; display:flex; align-items:center; justify-content:space-between; padding:14px clamp(18px,4vw,56px); background:rgba(255,248,237,.94); border-bottom:4px solid rgba(63,59,82,.08); position:relative; z-index:5; }
+    .brand { display:flex; align-items:center; gap:12px; }
+    .brand-mark { width:56px; height:56px; border-radius:18px; background:var(--yellow); display:grid; place-items:center; font-size:34px; transform:rotate(-4deg); box-shadow:0 5px 0 #dfb84f; }
+    h1 { margin:0; font-size:clamp(22px,3vw,34px); letter-spacing:-1px; }
+    .subtitle { font-size:13px; opacity:.65; margin-top:-2px; }
+    .stats { display:flex; gap:10px; }
+    .stat { min-width:92px; height:58px; border-radius:16px; background:var(--paper); border:2px solid #ece5d6; display:flex; align-items:center; justify-content:center; gap:9px; box-shadow:0 4px 12px rgba(79,92,82,.08); font-weight:900; }
+    .stat span:first-child { font-size:24px; }
+    main { flex:1; display:grid; grid-template-columns:minmax(0,1.45fr) minmax(330px,.55fr); gap:18px; padding:18px clamp(18px,3vw,44px) 24px; }
+    .room { position:relative; min-height:580px; border-radius:28px; overflow:hidden; background:linear-gradient(#f9edcf 0 66%, #b98762 66% 68%, #a87555 68%); border:5px solid rgba(255,255,255,.72); box-shadow:0 14px 30px rgba(66,94,79,.14); }
+    .window { position:absolute; top:54px; left:7%; width:155px; height:190px; border:13px solid #fffdf7; border-radius:12px 12px 5px 5px; background:linear-gradient(150deg,#87c4d7 0 50%,#6eafce 51%); box-shadow:0 7px 0 #d5ceb9; }
+    .window:before { content:""; position:absolute; left:50%; top:0; width:6px; height:100%; background:#fffdf7; transform:translateX(-50%); }
+    .window:after { content:"☁"; position:absolute; left:12px; top:27px; color:white; font-size:30px; text-shadow:62px 18px 0 white; }
+    .shelf { position:absolute; top:78px; right:7%; width:250px; height:18px; border-radius:6px; background:#9d6d50; box-shadow:0 8px 0 #6f4d3d; }
+    .shelf:before { content:"📕  📗  📘"; position:absolute; bottom:18px; left:14px; font-size:35px; letter-spacing:-10px; }
+    .shelf:after { content:"🪴"; position:absolute; bottom:16px; right:-5px; font-size:45px; }
+    .rug { position:absolute; width:42%; height:120px; border-radius:50%; bottom:24px; left:29%; background:repeating-radial-gradient(ellipse,#f2c765 0 15px,#f7df9e 16px 31px); border:7px solid #fff0c5; opacity:.95; }
+    .objects-zone { position:absolute; left:6%; right:6%; bottom:34px; min-height:220px; display:flex; flex-wrap:wrap; align-content:flex-end; align-items:flex-end; justify-content:center; gap:10px; }
+    .object { width:86px; height:86px; border:0; border-radius:22px; background:var(--paper); box-shadow:0 7px 0 rgba(74,66,73,.13), 0 11px 18px rgba(74,66,73,.08); display:grid; place-items:center; font-size:48px; cursor:grab; user-select:none; touch-action:none; transition:transform .16s, opacity .2s; position:relative; z-index:3; }
+    .object:hover { transform:translateY(-5px) rotate(-2deg); }
+    .object.dragging { position:fixed; z-index:100; pointer-events:none; transform:scale(1.08) rotate(4deg); box-shadow:0 18px 30px rgba(63,59,82,.23); }
+    .object.done { animation:pop .38s ease forwards; }
+    @keyframes pop { 50% { transform:scale(1.18) rotate(5deg); } 100% { transform:scale(0); opacity:0; } }
+    .sidebar { border-radius:28px; background:rgba(255,253,248,.95); border:5px solid rgba(255,255,255,.72); padding:18px; display:flex; flex-direction:column; box-shadow:0 14px 30px rgba(66,94,79,.12); }
+    .side-head { display:flex; justify-content:space-between; align-items:center; margin:0 2px 12px; }
+    .side-head h2 { margin:0; font-size:20px; }
+    .progress { font-size:13px; font-weight:900; background:#edf6ef; border-radius:20px; padding:7px 10px; }
+    .baskets { display:grid; gap:10px; }
+    .basket { height:105px; border-radius:20px; border:3px dashed transparent; display:grid; grid-template-columns:58px 1fr 52px; align-items:center; gap:8px; padding:10px 12px; transition:.18s; }
+    .basket[data-type="clothes"] { background:#d9edf5; }
+    .basket[data-type="books"] { background:#eee4f6; }
+    .basket[data-type="toys"] { background:#ffe1d7; }
+    .basket[data-type="plants"] { background:#d8eddc; }
+    .basket.drop-hover { transform:scale(1.025); border-color:var(--ink); filter:saturate(1.15); }
+    .basket-icon { width:54px; height:54px; border-radius:16px; display:grid; place-items:center; background:rgba(255,255,255,.72); font-size:32px; }
+    .basket-name { font-weight:900; font-size:16px; }
+    .basket-count { font-size:12px; opacity:.58; }
+    .basket-arrow { width:42px; height:42px; border-radius:50%; display:grid; place-items:center; background:rgba(255,255,255,.7); font-size:22px; }
+    .actions { margin-top:auto; display:grid; grid-template-columns:1fr 1fr; gap:9px; padding-top:14px; }
+    button.action { height:48px; border:0; border-radius:15px; background:var(--ink); color:white; font-weight:900; cursor:pointer; font-family:inherit; }
+    button.action.secondary { background:#e9e3d5; color:var(--ink); }
+    .toast { position:fixed; left:50%; bottom:24px; transform:translate(-50%,150px); z-index:200; background:var(--ink); color:white; padding:12px 18px; border-radius:14px; font-weight:900; box-shadow:0 12px 25px rgba(63,59,82,.25); transition:.3s; }
+    .toast.show { transform:translate(-50%,0); }
+    .modal { position:fixed; inset:0; z-index:300; display:none; place-items:center; background:rgba(63,59,82,.34); backdrop-filter:blur(5px); padding:20px; }
+    .modal.show { display:grid; }
+    .card { width:min(420px,100%); background:var(--paper); border-radius:28px; padding:28px; text-align:center; box-shadow:0 24px 60px rgba(63,59,82,.25); }
+    .card .big { font-size:68px; }
+    .card h2 { margin:8px 0 4px; font-size:30px; }
+    .card p { margin:0 0 18px; opacity:.65; }
+    .card button { width:100%; }
+    @media (max-width:850px) { header { height:72px; } .brand-mark { width:48px;height:48px;font-size:27px}.subtitle{display:none}.stats{gap:5px}.stat{min-width:68px;height:48px}.stat span:first-child{font-size:20px} main { grid-template-columns:1fr; padding:10px 10px 14px; } .room { min-height:420px; } .window{transform:scale(.72);transform-origin:top left}.shelf{transform:scale(.75);transform-origin:top right}.objects-zone{min-height:170px;bottom:14px}.object{width:68px;height:68px;font-size:38px;border-radius:18px}.sidebar{padding:12px}.baskets{grid-template-columns:1fr 1fr}.basket{height:92px;grid-template-columns:48px 1fr}.basket-arrow{display:none}.actions{padding-top:10px}.rug{height:90px} }
+    @media (max-width:480px) { h1{font-size:19px}.brand{gap:7px}.stat{min-width:54px}.stat span:last-child{display:none}.room{min-height:390px}.objects-zone{gap:7px}.object{width:61px;height:61px;font-size:34px}.baskets{gap:7px}.basket{height:82px;padding:7px}.basket-icon{width:42px;height:42px;font-size:25px}.basket-name{font-size:14px}.basket-count{font-size:11px} }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand"><div class="brand-mark">🏠</div><div><h1>Casa em Ordem</h1><div class="subtitle">Ajude a organizar tudo!</div></div></div>
+      <div class="stats"><div class="stat"><span>⭐</span><span id="score">0</span></div><div class="stat"><span>⏱️</span><span id="time">01:30</span></div></div>
+    </header>
+    <main>
+      <section class="room" aria-label="Quarto bagunçado">
+        <div class="window"></div><div class="shelf"></div><div class="rug"></div>
+        <div class="objects-zone" id="objects"></div>
+      </section>
+      <aside class="sidebar">
+        <div class="side-head"><h2>Organizar em:</h2><div class="progress" id="progress">0 / 12</div></div>
+        <div class="baskets">
+          <div class="basket" data-type="clothes"><div class="basket-icon">👕</div><div><div class="basket-name">Roupas</div><div class="basket-count" id="count-clothes">0 guardadas</div></div><div class="basket-arrow">›</div></div>
+          <div class="basket" data-type="books"><div class="basket-icon">📚</div><div><div class="basket-name">Livros</div><div class="basket-count" id="count-books">0 guardados</div></div><div class="basket-arrow">›</div></div>
+          <div class="basket" data-type="toys"><div class="basket-icon">🧸</div><div><div class="basket-name">Brinquedos</div><div class="basket-count" id="count-toys">0 guardados</div></div><div class="basket-arrow">›</div></div>
+          <div class="basket" data-type="plants"><div class="basket-icon">🌿</div><div><div class="basket-name">Natureza</div><div class="basket-count" id="count-plants">0 guardados</div></div><div class="basket-arrow">›</div></div>
+        </div>
+        <div class="actions"><button class="action secondary" id="hint">💡 Dica</button><button class="action" id="restart">↻ Reiniciar</button></div>
+      </aside>
+    </main>
+  </div>
+  <div class="toast" id="toast"></div>
+  <div class="modal" id="modal"><div class="card"><div class="big" id="modalIcon">🏆</div><h2 id="modalTitle">Casa organizada!</h2><p id="modalText">Você encontrou o lugar de todos os objetos.</p><button class="action" id="again">Jogar novamente</button></div></div>
+<script>
+const catalog={clothes:['👕','🧦','👟','🧢','🩳'],books:['📕','📗','📘','📙'],toys:['🧸','🪀','🚗','🎲','🧩'],plants:['🌱','🌻','🍄','🪴']};
+let data=[],score=0,timeLeft=90,timer,drag=null,placed={clothes:0,books:0,toys:0,plants:0};
+const $=s=>document.querySelector(s), zone=$('#objects');
+function makeGame(){
+  clearInterval(timer); data=[]; score=0;timeLeft=90;placed={clothes:0,books:0,toys:0,plants:0};$('#score').textContent='0';$('#progress').textContent='0 / 12';$('#modal').classList.remove('show');
+  for(const [type,items] of Object.entries(catalog)){ for(let i=0;i<3;i++){ const item=items[Math.floor(Math.random()*items.length)]; data.push({type,emoji:item,id:Math.random()}); }}
+  for(let i=data.length-1;i>0;i--){const j=Math.floor(Math.random()*i+1);[data[i],data[j]]=[data[j],data[i]]}
+  zone.innerHTML=''; data.forEach((o,i)=>{const b=document.createElement('button');b.className='object';b.textContent=o.emoji;b.dataset.id=o.id;b.dataset.type=o.type;b.setAttribute('aria-label','Objeto '+(i+1));b.addEventListener('pointerdown',startDrag);zone.appendChild(b)});
+  Object.keys(placed).forEach(t=>updateCount(t)); tick(); timer=setInterval(tick,1000);
+}
+function tick(){timeLeft--; if(timeLeft<0){end(false);return} let m=Math.floor(timeLeft/60),s=timeLeft%60;$('#time').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')}
+function updateCount(type){const n=placed[type];$('#count-'+type).textContent=n+(type==='clothes'?' guardada'+(n===1?'':'s'):' guardado'+(n===1?'':'s'))}
+function startDrag(e){if(drag)return;const el=e.currentTarget;drag={el,offX:e.clientX-el.getBoundingClientRect().left,offY:e.clientY-el.getBoundingClientRect().top};el.setPointerCapture(e.pointerId);el.classList.add('dragging');moveDrag(e);el.addEventListener('pointermove',moveDrag);el.addEventListener('pointerup',endDrag);el.addEventListener('pointercancel',endDrag)}
+function moveDrag(e){if(!drag)return;drag.el.style.left=(e.clientX-drag.offX)+'px';drag.el.style.top=(e.clientY-drag.offY)+'px'}
+function endDrag(e){if(!drag)return;const el=drag.el;el.releasePointerCapture(e.pointerId);el.classList.remove('dragging');el.style.left='';el.style.top='';el.removeEventListener('pointermove',moveDrag);el.removeEventListener('pointerup',endDrag);el.removeEventListener('pointercancel',endDrag);const r=el.getBoundingRect?el.getBoundingClientRect():el.getBoundingClientRect();let target=document.elementFromPoint(e.clientX,e.clientY)?.closest('.basket');document.querySelectorAll('.basket').forEach(b=>b.classList.remove('drop-hover'));if(target) drop(el,target);drag=null}
+function drop(el,target){const type=target.dataset.type;if(el.dataset.type===type){placed[type]++;score+=10;el.classList.add('done');el.disabled=true;setTimeout(()=>el.remove(),350);updateCount(type);const total=Object.values(placed).reduce((a,b)=>a+b,0);$('#progress').textContent=total+' / 12';$('#score').textContent=score;showToast(['Muito bem!','Perfeito!','Isso pertence aqui!'][Math.floor(Math.random()*3)]);if(total===12)setTimeout(()=>end(true),500)}else{score=Math.max(0,score-2);$('#score').textContent=score;showToast('Ops! Tente outra caixa.');target.animate([{transform:'scale(1)'},{transform:'scale(.94)'},{transform:'scale(1)'}],{duration:240})}}
+function showToast(text){const t=$('#toast');t.textContent=text;t.classList.add('show');clearTimeout(t.out);t.out=setTimeout(()=>t.classList.remove('show'),1300)}
+function end(won){clearInterval(timer);if(won){$('#modalIcon').textContent='🏆';$('#modalTitle').textContent='Casa organizada!';$('#modalText').textContent='Você fez tudo em '+$('#time').textContent+'. Pontos: '+score+'.'}else{$('#modalIcon').textContent='⌛';$('#modalTitle').textContent='Tempo acabou!';$('#modalText').textContent='Organize com mais calma e tente novamente.'}$('#modal').classList.add('show')}
+document.querySelectorAll('.basket').forEach(b=>{b.addEventListener('dragenter',()=>b.classList.add('drop-hover'));b.addEventListener('dragleave',()=>b.classList.remove('drop-hover'))});
+$('#restart').addEventListener('click',makeGame);$('#again').addEventListener('click',makeGame);$('#hint').addEventListener('click',()=>{const el=[...document.querySelectorAll('.object')].find(x=>x&&!x.disabled);if(!el)return;const target=document.querySelector('.basket[data-type="'+el.dataset.type+'"]');target.animate([{filter:'brightness(1)'},{filter:'brightness(.82)'},{filter:'brightness(1)'}],{duration:900,iterations:2});el.animate([{transform:'scale(1)'},{transform:'scale(1.12)'},{transform:'scale(1)'}],{duration:900,iterations:2});showToast('Veja a caixa piscando!')});
+makeGame();
+</script>
+</body>
+</html>
