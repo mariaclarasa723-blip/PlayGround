@@ -93,15 +93,15 @@ const shop=document.getElementById('shop');
 function resetTarget(){target.x=W*.72;target.y=H*.45;target.baseY=target.y;target.r=Math.max(38,Math.min(62,W*.06));target.phase=Math.random()*6}
 resetTarget();
 function pos(e){const r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
-function start(e){if(gameOver||shop.classList.contains('open'))return;e.preventDefault?.();aim=pos(e);pulling=true;pullPower=.18}
+function start(e){if(gameOver||shop.classList.contains('open'))return;e.preventDefault?.();const p=pos(e);const archerX=W*.50,archerY=H*.82;if(Math.hypot(p.x-archerX,p.y-archerY)>Math.max(70,W*.08))return;aim=p;pulling=true;pullPower=.18}
 canvas.addEventListener('pointerdown',e=>{e.preventDefault();start(e)});
 canvas.addEventListener('pointermove',e=>{if(aim){e.preventDefault();aim=pos(e)}});
-canvas.addEventListener('pointerup',e=>{if(!aim)return;const end=pos(e);const sx=W*.14,sy=H*.82;let dx=sx-end.x,dy=sy-end.y;const len=Math.hypot(dx,dy)||1;const speed=(420+pullPower*620)+strength*90;arrows.push({x:sx,y:sy,vx:dx/len*speed,vy:dy/len*speed,angle:Math.atan2(dy,dx)-Math.PI/2,trail:[]});aim=null;pulling=false;pullPower=0;updatePower()});
+canvas.addEventListener('pointerup',e=>{if(!aim)return;const end=pos(e);const sx=W*.50,sy=H*.82;let dx=sx-end.x,dy=sy-end.y;const len=Math.hypot(dx,dy)||1;const speed=(420+pullPower*620)+strength*90;arrows.push({x:sx,y:sy,vx:dx/len*speed,vy:dy/len*speed,angle:Math.atan2(dy,dx)-Math.PI/2,trail:[]});aim=null;pulling=false;pullPower=0;updatePower()});
 function circleHit(a,b,r){return Math.hypot(a.x-b.x,a.y-b.y)<r}
 function update(dt){
   if(!shop.classList.contains('open')){
     if(pulling&&aim){
-      const sx=W*.14,sy=H*.82;
+      const sx=W*.50,sy=H*.82;
       const dist=Math.hypot(aim.x-sx,aim.y-sy);
       pullPower=Math.min(1,dist/Math.max(220,Math.min(W*.35,260)));
       updatePower();
@@ -147,7 +147,7 @@ function drawTarget(){ctx.save();ctx.translate(target.x,target.y);
   ctx.fillStyle='rgba(255,255,255,.24)';ctx.beginPath();ctx.arc(-target.r*.22,-target.r*.28,target.r*.12,0,Math.PI*2);ctx.fill();
 ctx.restore()}
 function drawArcher(){
-  const x=W*.14,y=H*.82;ctx.save();ctx.translate(x,y);
+  const x=W*.50,y=H*.82;ctx.save();ctx.translate(x,y);
   ctx.fillStyle='rgba(37,48,31,.22)';ctx.beginPath();ctx.ellipse(8,78,52,13,-.08,0,Math.PI*2);ctx.fill();
   ctx.fillStyle='#2f4939';ctx.beginPath();ctx.moveTo(-24,10);ctx.quadraticCurveTo(-42,55,-34,78);ctx.lineTo(-3,78);ctx.quadraticCurveTo(12,48,20,8);ctx.closePath();ctx.fill();
   ctx.fillStyle='#4d6547';ctx.beginPath();ctx.moveTo(-24,12);ctx.quadraticCurveTo(-8,4,10,13);ctx.lineTo(18,55);ctx.lineTo(-28,55);ctx.closePath();ctx.fill();
@@ -155,7 +155,7 @@ function drawArcher(){
   ctx.strokeStyle='#7d512d';ctx.lineWidth=7;ctx.lineCap='round';ctx.beginPath();ctx.arc(-26,8,50,-1.28,1.28);ctx.stroke();ctx.strokeStyle='#3d3427';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-26,-38);ctx.lineTo(-26,54);ctx.stroke();
   ctx.restore();
 }
-function drawAim(){if(!aim)return;const sx=W*.14,sy=H*.82;
+function drawAim(){if(!aim)return;const sx=W*.50,sy=H*.82;
   const dx=sx-aim.x,dy=sy-aim.y,len=Math.hypot(dx,dy)||1;
   const ux=dx/len,uy=dy/len;
   ctx.save();ctx.setLineDash([7,10]);ctx.strokeStyle='rgba(255,248,206,.72)';ctx.lineWidth=2.5;
