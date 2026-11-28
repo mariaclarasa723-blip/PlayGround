@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Organiza! — Organize os Objetos</title>
+  <style>
+    :root {
+      --ink: #15313a;
+      --cream: #fffaf0;
+      --mint: #8ad6bd;
+      --coral: #ff7b69;
+      --yellow: #ffd166;
+      --blue: #73b5d7;
+      --shadow: rgba(37, 75, 82, .16);
+    }
+    * { box-sizing: border-box; }
+    html, body { width: 100%; min-height: 100%; }
+    body {
+      margin: 0;
+      overflow-x: hidden;
+      color: var(--ink);
+      font-family: "Trebuchet MS", "Avenir Next", system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 12% 12%, rgba(255,209,102,.25) 0 7%, transparent 7.3%),
+        radial-gradient(circle at 92% 85%, rgba(138,214,189,.25) 0 9%, transparent 9.3%),
+        linear-gradient(145deg, #fffdf7 0%, #f7f2df 100%);
+    }
+    button { font: inherit; }
+    .app {
+      min-height: 100dvh;
+      padding: max(16px, env(safe-area-inset-top)) clamp(14px, 3vw, 42px) max(16px, env(safe-area-inset-bottom));
+      display: grid;
+      grid-template-rows: auto 1fr;
+      gap: clamp(10px, 1.8vh, 18px);
+    }
+    header {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      min-height: 58px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-mark {
+      width: 48px; height: 48px; border-radius: 50%;
+      background: var(--yellow);
+      border: 3px solid var(--ink);
+      box-shadow: 3px 4px 0 var(--ink);
+      display: grid; place-items: center;
+      font-size: 27px; transform: rotate(-5deg);
+    }
+    .brand-name { font-size: clamp(24px, 3vw, 38px); font-weight: 1000; letter-spacing: -2px; }
+    .round-label { text-align: center; }
+    .round-label small { display: block; text-transform: uppercase; letter-spacing: 2px; font-size: 10px; font-weight: 900; }
+    .round-label strong { font-size: clamp(17px, 2vw, 23px); }
+    .stats { display: flex; justify-content: flex-end; gap: 8px; }
+    .pill {
+      min-width: 86px; height: 46px; padding: 5px 12px;
+      border: 2px solid var(--ink); border-radius: 16px;
+      background: white; box-shadow: 2px 3px 0 var(--ink);
+      display: flex; align-items: center; justify-content: center; gap: 7px;
+      font-weight: 1000;
+    }
+    .pill .icon { font-size: 20px; }
+    main {
+      max-width: 1180px; width: 100%; margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(150px, .48fr) minmax(420px, 1.52fr);
+      gap: clamp(14px, 2.5vw, 28px);
+      align-items: stretch;
+    }
+    .tray {
+      position: relative;
+      min-height: 420px;
+      border: 3px solid var(--ink);
+      border-radius: 28px;
+      background: rgba(255,255,255,.74);
+      box-shadow: 7px 8px 0 rgba(21,49,58,.12);
+      padding: 18px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(70px, 1fr));
+      grid-auto-rows: min-content;
+      align-content: center;
+      justify-items: center;
+      gap: 13px 9px;
+    }
+    .tray::before {
+      content: "PEGUE AQUI";
+      position: absolute; top: 10px; left: 50%; transform: translateX(-50%) rotate(-2deg);
+      font-size: 11px; letter-spacing: 2px; font-weight: 1000; opacity: .55;
+    }
+    .item {
+      width: clamp(78px, 8vw, 112px); aspect-ratio: 1;
+      position: relative;
+      border: 3px solid var(--ink); border-radius: 24px;
+      background: var(--item-color, white);
+      box-shadow: 4px 5px 0 var(--ink);
+      display: grid; place-items: center;
+      font-size: clamp(42px, 5vw, 68px);
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+      transition: transform .16s ease, box-shadow .16s ease, opacity .2s;
+      z-index: 2;
+    }
+    .item:hover { transform: translateY(-4px) rotate(-2deg); box-shadow: 5px 8px 0 var(--ink); }
+    .item.dragging { position: fixed; pointer-events: none; z-index: 1000; transform: rotate(5deg) scale(1.08); box-shadow: 9px 12px 20px var(--shadow); }
+    .item.placed { opacity: 0; pointer-events: none; transform: scale(.2); }
+    .game-board {
+      min-height: 420px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: clamp(10px, 1.7vw, 18px);
+    }
+    .shelf {
+      position: relative;
+      min-width: 0;
+      border: 3px solid var(--ink);
+      border-radius: 24px;
+      background: white;
+      box-shadow: 6px 7px 0 rgba(21,49,58,.12);
+      display: grid;
+      grid-template-rows: 76px 1fr;
+      overflow: hidden;
+      transition: transform .16s, background .16s;
+    }
+    .shelf.over { transform: translateY(-7px); background: #fffbe9; }
+    .shelf.correct { animation: success .48s ease; }
+    @keyframes success { 50% { transform: scale(1.035); } }
+    .shelf-head {
+      display: grid; place-items: center; text-align: center;
+      border-bottom: 3px solid var(--ink);
+      background: var(--shelf-color);
+      position: relative;
+    }
+    .shelf-head strong { font-size: clamp(15px, 1.8vw, 21px); }
+    .shelf-head span { position: absolute; left: 10px; top: 8px; font-size: 21px; }
+    .slots {
+      position: relative;
+      margin: 14px 12px 18px;
+      border-radius: 16px;
+      background:
+        repeating-linear-gradient(0deg, transparent 0 72px, rgba(21,49,58,.07) 72px 75px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-around;
+      align-items: center;
+    }
+    .slot {
+      width: 74px; height: 74px;
+      border: 3px dashed rgba(21,49,58,.28);
+      border-radius: 20px;
+      display: grid; place-items: center;
+      font-size: 38px;
+      background: rgba(255,255,255,.72);
+    }
+    .slot.filled {
+      border-style: solid; border-color: var(--ink); background: var(--item-color);
+      box-shadow: 3px 4px 0 var(--ink);
+      animation: pop .28s ease;
+    }
+    @keyframes pop { 50% { transform: scale(.82) rotate(-5deg); } }
+    .bottom-actions { display: flex; justify-content: center; gap: 10px; margin-top: 2px; }
+    .action-btn {
+      height: 44px; padding: 0 16px;
+      border: 2px solid var(--ink); border-radius: 14px;
+      background: white; box-shadow: 3px 4px 0 var(--ink);
+      font-weight: 1000; cursor: pointer;
+      transition: transform .12s, box-shadow .12s;
+    }
+    .action-btn:hover { transform: translateY(-2px); }
+    .action-btn:active { transform: translate(2px, 3px); box-shadow: 1px 1px 0 var(--ink); }
+    .hint { background: var(--yellow); }
+    .toast {
+      position: fixed; left: 50%; bottom: 18px; transform: translate(-50%, 90px);
+      z-index: 2000;
+      background: var(--ink); color: white;
+      border-radius: 999px; padding: 12px 18px;
+      font-weight: 900; box-shadow: 0 8px 22px rgba(21,49,58,.22);
+      transition: transform .28s cubic-bezier(.2,.8,.2,1);
+    }
+    .toast.show { transform: translate(-50%, 0); }
+    .win {
+      position: fixed; inset: 0; z-index: 3000;
+      background: rgba(21,49,58,.64);
+      backdrop-filter: blur(8px);
+      display: grid; place-items: center;
+      opacity: 0; pointer-events: none; transition: opacity .25s;
+    }
+    .win.show { opacity: 1; pointer-events: auto; }
+    .win-card {
+      width: min(430px, calc(100vw - 32px));
+      border: 4px solid var(--ink); border-radius: 32px;
+      background: var(--cream); box-shadow: 10px 12px 0 var(--ink);
+      text-align: center; padding: 28px 22px 24px;
+      transform: scale(.82) rotate(-2deg); transition: transform .35s cubic-bezier(.2,.9,.3,1.2);
+    }
+    .win.show .win-card { transform: scale(1) rotate(0); }
+    .win-emoji { font-size: 62px; }
+    .win h2 { margin: 8px 0 4px; font-size: 38px; }
+    .win p { margin: 5px 0 18px; font-weight: 800; }
+    .play-again { background: var(--coral); color: var(--ink); font-size: 17px; }
+    @media (max-width: 760px) {
+      .app { min-height: 100dvh; padding: 10px 10px max(10px, env(safe-area-inset-bottom)); gap: 8px; }
+      header { grid-template-columns: 1fr auto; min-height: 50px; }
+      .brand-mark { width: 40px; height: 40px; font-size: 22px; box-shadow: 2px 3px 0 var(--ink); }
+      .brand-name { font-size: 25px; }
+      .round-label { display: none; }
+      .stats { gap: 5px; }
+      .pill { min-width: 68px; height: 40px; padding: 4px 8px; border-radius: 12px; }
+      main { grid-template-columns: 1fr; grid-template-rows: auto 1fr; gap: 9px; }
+      .tray { min-height: 112px; height: 112px; grid-template-columns: repeat(6, 1fr); gap: 7px; padding: 16px 8px 8px; border-radius: 18px; }
+      .tray::before { top: 3px; }
+      .item { width: min(14vw, 68px); border-width: 2px; border-radius: 16px; box-shadow: 2px 3px 0 var(--ink); font-size: clamp(30px, 9vw, 44px); }
+      .game-board { min-height: 0; height: calc(100dvh - 235px); max-height: 520px; gap: 7px; }
+      .shelf { border-width: 2px; border-radius: 16px; grid-template-rows: 58px 1fr; box-shadow: 3px 4px 0 rgba(21,49,58,.12); }
+      .shelf-head { border-bottom-width: 2px; }
+      .shelf-head strong { font-size: 13px; }
+      .shelf-head span { font-size: 14px; left: 5px; top: 5px; }
+      .slots { margin: 8px 5px 10px; }
+      .slot { width: min(19vw, 64px); height: min(19vw, 64px); border-width: 2px; border-radius: 14px; font-size: 28px; }
+      .bottom-actions { position: fixed; z-index: 40; left: 50%; bottom: 8px; transform: translateX(-50%); }
+    }
+    @media (max-width: 380px), (max-height: 620px) and (max-width: 760px) {
+      .brand-name { font-size: 21px; }
+      .tray { height: 92px; min-height: 92px; }
+      .game-board { height: calc(100dvh - 210px); }
+      .item { width: min(13vw, 58px); }
+      .slot { width: min(16vw, 54px); height: min(16vw, 54px); }
+      .bottom-actions { bottom: 4px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand"><div class="brand-mark">✦</div><div class="brand-name">Organiza!</div></div>
+      <div class="round-label"><small>DESAFIO</small><strong id="roundName">Quarto bagunçado</strong></div>
+      <div class="stats">
+        <div class="pill"><span class="icon">★</span><span id="score">0</span></div>
+        <div class="pill"><span class="icon">◷</span><span id="timer">01:30</span></div>
+      </div>
+    </header>
+
+    <main>
+      <aside class="tray" id="tray" aria-label="Objetos para organizar"></aside>
+      <section style="display:grid;grid-template-rows:1fr auto;gap:10px">
+        <div class="game-board" id="board"></div>
+        <div class="bottom-actions">
+          <button class="action-btn hint" id="hintBtn">💡 Dica</button>
+          <button class="action-btn" id="resetBtn">↻ Reiniciar</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast">Muito bem!</div>
+  <div class="win" id="win">
+    <div class="win-card">
+      <div class="win-emoji">🏆</div>
+      <h2>Missão concluída!</h2>
+      <p id="winText">Você organizou tudo.</p>
+      <button class="action-btn play-again" id="againBtn">Jogar de novo</button>
+    </div>
+  </div>
+
+  <script>
+    const categories = [
+      { id:'roupas', title:'Roupa', icon:'👕', color:'#ffd166' },
+      { id:'brinquedos', title:'Brinquedos', icon:'🧸', color:'#8ad6bd' },
+      { id:'livros', title:'Livros', icon:'📚', color:'#73b5d7' }
+    ];
+    const allItems = [
+      { id:'shirt', emoji:'👕', category:'roupas', color:'#ff8d7d' },
+      { id:'sock', emoji:'🧦', category:'roupas', color:'#ffd166' },
+      { id:'pants', emoji:'👖', category:'roupas', color:'#73b5d7' },
+      { id:'bear', emoji:'🧸', category:'brinquedos', color:'#eebc79' },
+      { id:'ball', emoji:'⚽', category:'brinquedos', color:'#92d6bd' },
+      { id:'blocks', emoji:'🧱', category:'brinquedos', color:'#f39a82' },
+      { id:'book', emoji:'📕', category:'livros', color:'#ef7777' },
+      { id:'notebook', emoji:'📓', category:'livros', color:'#79b6d3' },
+      { id:'pencil', emoji:'✏️', category:'livros', color:'#f2cf63' }
+    ];
+
+    let score = 0, timeLeft = 90, timerId, placedCount = 0, activeDrag = null;
+    const tray = document.getElementById('tray');
+    const board = document.getElementById('board');
+
+    function shuffle(arr) {
+      return [...arr].sort(() => Math.random() - .5);
+    }
+
+    function render() {
+      tray.innerHTML = '';
+      board.innerHTML = '';
+      placedCount = 0;
+      score = 0;
+      timeLeft = 90;
+      document.getElementById('score').textContent = '0';
+      document.getElementById('win').classList.remove('show');
+      updateTimer();
+
+      categories.forEach(cat => {
+        const shelf = document.createElement('div');
+        shelf.className = 'shelf';
+        shelf.dataset.category = cat.id;
+        shelf.innerHTML = `<div class="shelf-head" style="--shelf-color:${cat.color}"><span>${cat.icon}</span><strong>${cat.title}</strong></div><div class="slots"></div>`;
+        const slots = shelf.querySelector('.slots');
+        for (let i=0;i<3;i++) slots.appendChild(document.createElement('div')).className = 'slot';
+        board.appendChild(shelf);
+      });
+
+      shuffle(allItems).forEach(item => {
+        const el = document.createElement('div');
+        el.className = 'item';
+        el.dataset.id = item.id;
+        el.dataset.category = item.category;
+        el.style.setProperty('--item-color', item.color);
+        el.textContent = item.emoji;
+        el.setAttribute('role','button');
+        el.setAttribute('aria-label', item.id);
+        tray.appendChild(el);
+        el.addEventListener('pointerdown', startDrag);
+        el.addEventListener('keydown', e => { if(e.key === 'Enter') hintForItem(el); });
+        el.tabIndex = 0;
+      });
+      clearInterval(timerId);
+      timerId = setInterval(() => {
+        timeLeft--;
+        updateTimer();
+        if (timeLeft <= 0) endGame(false);
+      }, 1000);
+    }
+
+    function updateTimer() {
+      const m = String(Math.floor(timeLeft/60)).padStart(2,'0');
+      const s = String(timeLeft%60).padStart(2,'0');
+      document.getElementById('timer').textContent = `${m}:${s}`;
+    }
+
+    function startDrag(e) {
+      if (activeDrag) return;
+      const el = e.currentTarget;
+      const rect = el.getBoundingClientRect();
+      activeDrag = { el, offsetX: e.clientX - rect.left, offsetY: e.clientY - rect.top };
+      el.setPointerCapture(e.pointerId);
+      el.classList.add('dragging');
+      moveDrag(e);
+      el.addEventListener('pointermove', moveDrag);
+      el.addEventListener('pointerup', endDrag);
+      el.addEventListener('pointercancel', endDrag);
+    }
+
+    function moveDrag(e) {
+      if (!activeDrag) return;
+      const el = activeDrag.el;
+      el.style.left = `${e.clientX - activeDrag.offsetX}px`;
+      el.style.top = `${e.clientY - activeDrag.offsetY}px`;
+      el.style.width = `${el.getBoundingClientRect().width}px`;
+      document.querySelectorAll('.shelf').forEach(s => s.classList.remove('over'));
+      const shelf = document.elementFromPoint(e.clientX, e.clientY)?.closest('.shelf');
+      if (shelf) shelf.classList.add('over');
+    }
+
+    function endDrag(e) {
+      if (!activeDrag) return;
+      const el = activeDrag.el;
+      el.removeEventListener('pointermove', moveDrag);
+      el.removeEventListener('pointerup', endDrag);
+      el.removeEventListener('pointercancel', endDrag);
+      el.classList.remove('dragging');
+      el.style.left = ''; el.style.top = ''; el.style.width = '';
+      const target = document.elementFromPoint(e.clientX, e.clientY)?.closest('.shelf');
+      document.querySelectorAll('.shelf').forEach(s => s.classList.remove('over'));
+      if (target) tryPlace(el, target);
+      activeDrag = null;
+    }
+
+    function tryPlace(el, shelf) {
+      if (shelf.dataset.category !== el.dataset.category) {
+        score = Math.max(0, score - 5);
+        document.getElementById('score').textContent = score;
+        toast('Esse não é o lugar!');
+        el.animate([{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'translateX(0)'}], {duration:280});
+        return;
+      }
+      const slot = [...shelf.querySelectorAll('.slot')].find(s => !s.classList.contains('filled'));
+      if (!slot) return;
+      slot.className = 'slot filled';
+      slot.style.setProperty('--item-color', el.style.getPropertyValue('--item-color'));
+      slot.textContent = el.textContent;
+      el.classList.add('placed');
+      placedCount++;
+      score += 10 + Math.max(0, timeLeft - 60);
+      document.getElementById('score').textContent = score;
+      shelf.classList.add('correct');
+      setTimeout(() => shelf.classList.remove('correct'), 500);
+      toast(placedCount === 9 ? 'Tudo no lugar!' : 'Muito bem!');
+      if (placedCount === allItems.length) setTimeout(() => endGame(true), 450);
+    }
+
+    function toast(message) {
+      const el = document.getElementById('toast');
+      el.textContent = message;
+      el.classList.add('show');
+      clearTimeout(el.hideTimer);
+      el.hideTimer = setTimeout(() => el.classList.remove('show'), 900);
+    }
+
+    function hintForItem(el) {
+      const shelf = document.querySelector(`.shelf[data-category="${el.dataset.category}"]`);
+      if (!shelf) return;
+      shelf.animate([{transform:'translateY(-5px)'},{transform:'translateY(0)'}], {duration:220, iterations:2});
+      toast(`Vai na prateleira ${shelf.querySelector('strong').textContent}!`);
+    }
+
+    function endGame(won) {
+      clearInterval(timerId);
+      const win = document.getElementById('win');
+      document.querySelector('.win-emoji').textContent = won ? '🏆' : '⏰';
+      document.querySelector('.win h2').textContent = won ? 'Missão concluída!' : 'Tempo esgotado!';
+      document.getElementById('winText').textContent = won ? `Você fez ${score} pontos!` : 'Reorganize tudo antes que o tempo acabe.';
+      win.classList.add('show');
+    }
+
+    document.getElementById('resetBtn').addEventListener('click', render);
+    document.getElementById('againBtn').addEventListener('click', render);
+    document.getElementById('hintBtn').addEventListener('click', () => {
+      const el = [...document.querySelectorAll('.item:not(.placed)')][0];
+      if (el) hintForItem(el);
+    });
+    render();
+  </script>
+</body>
+</html>
