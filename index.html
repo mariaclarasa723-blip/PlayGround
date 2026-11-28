@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Casa em Ordem</title>
+  <title>Prateleiras em Ordem</title>
   <style>
     :root { --ink:#3f3b52; --cream:#fff8ed; --paper:#fffdf8; --yellow:#ffd56a; --coral:#f39a82; --green:#71bba6; --blue:#82b6df; --purple:#a79bd5; }
     * { box-sizing:border-box; }
@@ -67,30 +67,30 @@
 <body>
   <div class="app">
     <header>
-      <div class="brand"><div class="brand-mark">🏠</div><div><h1>Casa em Ordem</h1><div class="subtitle">Ajude a organizar tudo!</div></div></div>
+      <div class="brand"><div class="brand-mark">🥫</div><div><h1>Prateleiras em Ordem</h1><div class="subtitle">Guarde cada alimento no lugar certo!</div></div></div>
       <div class="stats"><div class="stat"><span>⭐</span><span id="score">0</span></div><div class="stat"><span>⏱️</span><span id="time">01:30</span></div></div>
     </header>
     <main>
-      <section class="room" aria-label="Quarto bagunçado">
+      <section class="room" aria-label="Despensa bagunçada">
         <div class="window"></div><div class="shelf"></div><div class="rug"></div>
         <div class="objects-zone" id="objects"></div>
       </section>
       <aside class="sidebar">
         <div class="side-head"><h2>Organizar em:</h2><div class="progress" id="progress">0 / 12</div></div>
         <div class="baskets">
-          <div class="basket" data-type="clothes"><div class="basket-icon">👕</div><div><div class="basket-name">Roupas</div><div class="basket-count" id="count-clothes">0 guardadas</div></div><div class="basket-arrow">›</div></div>
-          <div class="basket" data-type="books"><div class="basket-icon">📚</div><div><div class="basket-name">Livros</div><div class="basket-count" id="count-books">0 guardados</div></div><div class="basket-arrow">›</div></div>
-          <div class="basket" data-type="toys"><div class="basket-icon">🧸</div><div><div class="basket-name">Brinquedos</div><div class="basket-count" id="count-toys">0 guardados</div></div><div class="basket-arrow">›</div></div>
-          <div class="basket" data-type="plants"><div class="basket-icon">🌿</div><div><div class="basket-name">Natureza</div><div class="basket-count" id="count-plants">0 guardados</div></div><div class="basket-arrow">›</div></div>
+          <div class="basket" data-type="clothes"><div class="basket-icon">🍎</div><div><div class="basket-name">Frutas</div><div class="basket-count" id="count-clothes">0 guardadas</div></div><div class="basket-arrow">›</div></div>
+          <div class="basket" data-type="books"><div class="basket-icon">🥛</div><div><div class="basket-name">Geladeira</div><div class="basket-count" id="count-books">0 guardados</div></div><div class="basket-arrow">›</div></div>
+          <div class="basket" data-type="toys"><div class="basket-icon">🥖</div><div><div class="basket-name">Padaria</div><div class="basket-count" id="count-toys">0 guardados</div></div><div class="basket-arrow">›</div></div>
+          <div class="basket" data-type="plants"><div class="basket-icon">🥫</div><div><div class="basket-name">Despensa</div><div class="basket-count" id="count-plants">0 guardados</div></div><div class="basket-arrow">›</div></div>
         </div>
         <div class="actions"><button class="action secondary" id="hint">💡 Dica</button><button class="action" id="restart">↻ Reiniciar</button></div>
       </aside>
     </main>
   </div>
   <div class="toast" id="toast"></div>
-  <div class="modal" id="modal"><div class="card"><div class="big" id="modalIcon">🏆</div><h2 id="modalTitle">Casa organizada!</h2><p id="modalText">Você encontrou o lugar de todos os objetos.</p><button class="action" id="again">Jogar novamente</button></div></div>
+  <div class="modal" id="modal"><div class="card"><div class="big" id="modalIcon">🏆</div><h2 id="modalTitle">Despensa organizada!</h2><p id="modalText">Você encontrou o lugar de todos os alimentos.</p><button class="action" id="again">Jogar novamente</button></div></div>
 <script>
-const catalog={clothes:['👕','🧦','👟','🧢','🩳'],books:['📕','📗','📘','📙'],toys:['🧸','🪀','🚗','🎲','🧩'],plants:['🌱','🌻','🍄','🪴']};
+const catalog={clothes:['🍎','🍌','🍊','🍓','🍇'],books:['🥛','🧀','🥚','🧃','🥤'],toys:['🥖','🥨','🍞','🥐','🧁'],plants:['🥫','🍯','🥣','🍪','🍚']};
 let data=[],score=0,timeLeft=90,timer,drag=null,placed={clothes:0,books:0,toys:0,plants:0};
 const $=s=>document.querySelector(s), zone=$('#objects');
 function makeGame(){
@@ -107,7 +107,7 @@ function moveDrag(e){if(!drag)return;drag.el.style.left=(e.clientX-drag.offX)+'p
 function endDrag(e){if(!drag)return;const el=drag.el;el.releasePointerCapture(e.pointerId);el.classList.remove('dragging');el.style.left='';el.style.top='';el.removeEventListener('pointermove',moveDrag);el.removeEventListener('pointerup',endDrag);el.removeEventListener('pointercancel',endDrag);const r=el.getBoundingRect?el.getBoundingClientRect():el.getBoundingClientRect();let target=document.elementFromPoint(e.clientX,e.clientY)?.closest('.basket');document.querySelectorAll('.basket').forEach(b=>b.classList.remove('drop-hover'));if(target) drop(el,target);drag=null}
 function drop(el,target){const type=target.dataset.type;if(el.dataset.type===type){placed[type]++;score+=10;el.classList.add('done');el.disabled=true;setTimeout(()=>el.remove(),350);updateCount(type);const total=Object.values(placed).reduce((a,b)=>a+b,0);$('#progress').textContent=total+' / 12';$('#score').textContent=score;showToast(['Muito bem!','Perfeito!','Isso pertence aqui!'][Math.floor(Math.random()*3)]);if(total===12)setTimeout(()=>end(true),500)}else{score=Math.max(0,score-2);$('#score').textContent=score;showToast('Ops! Tente outra caixa.');target.animate([{transform:'scale(1)'},{transform:'scale(.94)'},{transform:'scale(1)'}],{duration:240})}}
 function showToast(text){const t=$('#toast');t.textContent=text;t.classList.add('show');clearTimeout(t.out);t.out=setTimeout(()=>t.classList.remove('show'),1300)}
-function end(won){clearInterval(timer);if(won){$('#modalIcon').textContent='🏆';$('#modalTitle').textContent='Casa organizada!';$('#modalText').textContent='Você fez tudo em '+$('#time').textContent+'. Pontos: '+score+'.'}else{$('#modalIcon').textContent='⌛';$('#modalTitle').textContent='Tempo acabou!';$('#modalText').textContent='Organize com mais calma e tente novamente.'}$('#modal').classList.add('show')}
+function end(won){clearInterval(timer);if(won){$('#modalIcon').textContent='🏆';$('#modalTitle').textContent='Despensa organizada!';$('#modalText').textContent='Você guardou tudo em '+$('#time').textContent+'. Pontos: '+score+'.'}else{$('#modalIcon').textContent='⌛';$('#modalTitle').textContent='Tempo acabou!';$('#modalText').textContent='Organize os alimentos com mais calma e tente novamente.'}$('#modal').classList.add('show')}
 document.querySelectorAll('.basket').forEach(b=>{b.addEventListener('dragenter',()=>b.classList.add('drop-hover'));b.addEventListener('dragleave',()=>b.classList.remove('drop-hover'))});
 $('#restart').addEventListener('click',makeGame);$('#again').addEventListener('click',makeGame);$('#hint').addEventListener('click',()=>{const el=[...document.querySelectorAll('.object')].find(x=>x&&!x.disabled);if(!el)return;const target=document.querySelector('.basket[data-type="'+el.dataset.type+'"]');target.animate([{filter:'brightness(1)'},{filter:'brightness(.82)'},{filter:'brightness(1)'}],{duration:900,iterations:2});el.animate([{transform:'scale(1)'},{transform:'scale(1.12)'},{transform:'scale(1)'}],{duration:900,iterations:2});showToast('Veja a caixa piscando!')});
 makeGame();
